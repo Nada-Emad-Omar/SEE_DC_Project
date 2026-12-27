@@ -1,0 +1,1191 @@
+{
+  "uid": "see-dc-ai-v1",
+  "title": "SEE DC \u2014 AI Predictions & Decisions",
+  "tags": [
+    "see-dc",
+    "ai",
+    "predictions",
+    "optimization"
+  ],
+  "timezone": "browser",
+  "style": "dark",
+  "time": {
+    "from": "2026-11-30T23:00:00Z",
+    "to": "2026-12-08T01:00:00Z"
+  },
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "scenario",
+        "label": "Dataset / Scenario",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "SEE_DC_Supabase_Postgres"
+        },
+        "query": "SELECT 'ALL' AS __value, 'All Data (Combined)' AS __text UNION ALL SELECT 'LEGACY', 'Real Marconi100 (Sep 2021)' UNION ALL SELECT scenario_id, scenario_id FROM public.scenarios;",
+        "refresh": 1,
+        "current": {
+          "selected": true,
+          "text": "sim_1w_demo_001",
+          "value": "sim_1w_demo_001"
+        },
+        "includeAll": false,
+        "multi": false,
+        "sort": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## SEE DC Digital Twin &nbsp;&nbsp; [Real-Time Monitor](/d/see-dc-live-v1?from=2026-11-30T23:00:00Z&to=2026-12-08T01:00:00Z&var-scenario=sim_1w_demo_001) &nbsp;&nbsp; **`\u25cf AI Predictions & Decisions`** &nbsp;&nbsp; [History & Energy Reports](/d/see-dc-hist-v1?from=2021-01-01T00:00:00Z&to=2027-01-01T00:00:00Z&var-scenario=ALL)\n**Thermal Forecast** *(15 & 60 min ahead)*  \u00b7  **Fault Detection** *(server & plant health)*  \u00b7  **Cooling Optimizer** *(AI-recommended CRAC & chilled-water settings \u2014 simulated)*"
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "AI Impact Summary",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Cooling Energy Saved",
+      "description": "Simulated cooling-plant energy saved by Split RL (16+2) vs. baseline.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15803D",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COALESCE(SUM(saved_cooling_kwh), 0) AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cooling Energy Reduction",
+      "description": "Cooling-plant percentage saving (simulated, same IT load & weather).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0F766E",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT CASE WHEN SUM(baseline_cooling_kwh) > 0 THEN 100.0 * SUM(saved_cooling_kwh) / SUM(baseline_cooling_kwh) ELSE 0 END AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Peak Temp Forecast",
+      "description": "Highest server intake temperature predicted by Model 1 (+15/+60 min).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#22C55E",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 27
+              },
+              {
+                "color": "#EF4444",
+                "value": 32
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT MAX(pred_temp_c) AS value FROM public.v_grafana_latest_hotspots WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Servers > 27 \u00b0C (Forecast)",
+      "description": "Above ASHRAE TC 9.9 Recommended (27 \u00b0C), not necessarily above A1 limit (32 \u00b0C).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#22C55E",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 1
+              },
+              {
+                "color": "#EF4444",
+                "value": 10
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COUNT(DISTINCT server_id) AS value FROM public.v_grafana_latest_hotspots WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') AND pred_temp_c >= 27.0;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Fault Alerts Detected",
+      "description": "Abnormal server or cooling-plant behavior caught by Model 3.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15803D",
+                "value": null
+              },
+              {
+                "color": "#B91C1C",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COUNT(*) AS value FROM public.v_grafana_active_anomalies WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "1. Cooling Optimizer \u2014 AI Decisions vs. Current Operation (Split RL)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Cooling Power: Baseline vs. AI Cooling Optimizer (Simulated, kW)",
+      "description": "The gap between the dashed baseline and green AI curve is the simulated cooling energy saved.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 14,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kw",
+          "noValue": "Select 'sim_1w_demo_001' or 'All Data' to view AI optimization curves.",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Current Operation (Baseline)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#94A3B8"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    5
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AI Cooling Optimizer (Split RL)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#22C55E"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS time, baseline_p_cool_kw AS \"Current Operation (Baseline)\", optimized_p_cool_kw AS \"AI Cooling Optimizer (Split RL)\" FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') AND $__timeFilter(ts) ORDER BY ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Recommended Chilled-Water Supply Temp (\u00b0C)",
+      "description": "Raising CHW supply temperature slightly improves chiller efficiency while keeping racks safe.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 9,
+        "w": 10,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No readings for this period \u2014 try switching Scenario (top-left) or time range.",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisBorderShow": false
+          },
+          "min": 14,
+          "max": 22
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CHW Supply Target (\u00b0C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS time, (chw_decisions->>'chw_supply_temp_c')::double precision AS \"CHW Supply Target (\u00b0C)\" FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') AND $__timeFilter(ts) ORDER BY ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Latest AI Recommended Settings per Cooling Unit (cdz1 \u2013 cdz6)",
+      "description": "Split RL controls each CRAC independently (decision-support only \u2014 never sent to real hardware). Free cooling exists only on cdz1\u2013cdz4.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 14,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No AI recommendations yet for this selection.",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fan Speed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#EF4444",
+                      "value": null
+                    },
+                    {
+                      "color": "#38BDF8",
+                      "value": 60
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Compressor"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#22C55E",
+                      "value": null
+                    },
+                    {
+                      "color": "#F59E0B",
+                      "value": 30
+                    },
+                    {
+                      "color": "#EF4444",
+                      "value": 70
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Free Cooling"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ACTIVE": {
+                        "color": "#15803D",
+                        "text": "ACTIVE"
+                      },
+                      "OFF": {
+                        "color": "#475569",
+                        "text": "OFF"
+                      },
+                      "NO_HW": {
+                        "color": "#334155",
+                        "text": "N/A (No HW)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "WITH latest AS (SELECT crac_decisions FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 1) SELECT UPPER(kv.key) AS \"Cooling Unit\", ROUND((kv.value->>'fan_speed_pct')::numeric, 1) AS \"Fan Speed\", ROUND((kv.value->>'compressor_pct')::numeric, 1) AS \"Compressor\", CASE WHEN kv.key IN ('cdz5','cdz6') THEN 'NO_HW'      WHEN (kv.value->>'free_cooling_status')::double precision > 0.05 THEN 'ACTIVE' ELSE 'OFF' END AS \"Free Cooling\" FROM latest, jsonb_each(latest.crac_decisions) AS kv(key, value) ORDER BY kv.key;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Recommended CHW Supply",
+      "description": "Shared chilled-water supply temperature target.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 17,
+        "w": 5,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38BDF8",
+                "value": null
+              },
+              {
+                "color": "#14B8A6",
+                "value": 17
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT (chw_decisions->>'chw_supply_temp_c')::double precision AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 1;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Recommended CHW Flow",
+      "description": "Shared chilled-water flow command (raw sensor units).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 17,
+        "w": 5,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#818CF8",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT (chw_decisions->>'chw_flow_raw')::double precision AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 1;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "2. Thermal Forecast (Model 1)  &  3. Fault Detection (Model 3)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Predicted Rack Temperatures vs. ASHRAE TC 9.9 (\u00b0C)",
+      "description": "Amber line = 27 \u00b0C Recommended Upper | Red line = 32 \u00b0C Class A1 Allowable Max.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No readings for this period \u2014 try switching Scenario (top-left) or time range.",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            },
+            "axisBorderShow": false
+          },
+          "min": 16,
+          "max": 34,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 27
+              },
+              {
+                "color": "#EF4444",
+                "value": 32
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warmest Rack (Peak)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average Rack"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS time, pred_next_t_rack_max_c AS \"Warmest Rack (Peak)\", pred_next_t_rack_avg_c AS \"Average Rack\" FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') AND $__timeFilter(ts) ORDER BY ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Warmest Forecasted Servers (+15 & +60 Min)",
+      "description": "Model 1 LightGBM forecast ranked hottest-first. Optimal < 27 \u00b0C \u00b7 Warm 27\u201330 \u00b0C \u00b7 Critical \u2265 30 \u00b0C.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No records found for this selection.",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "NORMAL": {
+                        "color": "#15803D",
+                        "text": "Optimal"
+                      },
+                      "WARN": {
+                        "color": "#B45309",
+                        "text": "Warm (>27\u00b0C)"
+                      },
+                      "CRIT": {
+                        "color": "#B91C1C",
+                        "text": "Critical (\u226530\u00b0C)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT 'Rack ' || rack_id AS \"Rack\", server_id AS \"Server\", horizon_min || ' min' AS \"Ahead\", ROUND(current_temp_c::numeric, 1) AS \"Now (\u00b0C)\", ROUND(pred_temp_c::numeric, 1) AS \"Forecast (\u00b0C)\", severity AS \"Status\" FROM public.v_grafana_latest_hotspots WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') ORDER BY pred_temp_c DESC LIMIT 10;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "table",
+      "title": "Fault & Anomaly Detection Alerts (Model 3)",
+      "description": "Monitors both individual servers (PCA Ensemble) and total cooling plant efficiency (CatBoost).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "All systems healthy \u2014 no unusual server or cooling behavior detected in this period.",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS \"Time\", affected_entity AS \"Equipment\", ROUND(anomaly_score::numeric, 2) AS \"Score\", severity AS \"Severity\", explanation AS \"What Happened\" FROM public.v_grafana_active_anomalies WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 15;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    }
+  ]
+}

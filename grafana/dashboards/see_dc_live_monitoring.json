@@ -1,92 +1,915 @@
 {
   "uid": "see-dc-live-v1",
-  "title": "SEE DC Digital Twin — Live Monitoring",
-  "tags": ["see-dc", "digital-twin", "live", "simulated"],
+  "title": "SEE DC \u2014 Real-Time Monitor",
+  "tags": [
+    "see-dc",
+    "realtime",
+    "operations"
+  ],
   "timezone": "browser",
+  "style": "dark",
+  "time": {
+    "from": "2026-11-30T23:00:00Z",
+    "to": "2026-12-08T01:00:00Z"
+  },
   "refresh": "30s",
   "schemaVersion": 39,
-  "version": 1,
-  "annotations": {
-    "list": [
-      {
-        "name": "SIMULATED Notice",
-        "enable": true,
-        "hide": false,
-        "type": "dashboard"
-      }
-    ]
-  },
+  "version": 3,
+  "editable": true,
   "templating": {
     "list": [
       {
-        "name": "scenario_id",
+        "name": "scenario",
+        "label": "Dataset / Scenario",
         "type": "query",
-        "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-        "query": "SELECT scenario_id FROM public.scenarios ORDER BY created_at DESC;",
-        "refresh": 1
+        "datasource": {
+          "type": "postgres",
+          "uid": "SEE_DC_Supabase_Postgres"
+        },
+        "query": "SELECT 'ALL' AS __value, 'All Data (Combined)' AS __text UNION ALL SELECT 'LEGACY', 'Real Marconi100 (Sep 2021)' UNION ALL SELECT scenario_id, scenario_id FROM public.scenarios;",
+        "refresh": 1,
+        "current": {
+          "selected": true,
+          "text": "sim_1w_demo_001",
+          "value": "sim_1w_demo_001"
+        },
+        "includeAll": false,
+        "multi": false,
+        "sort": 0
       }
     ]
   },
   "panels": [
     {
-      "id": 1, "type": "stat", "title": "Latest Cooling Power (Measured/Sim Input, kW)",
-      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, logics_cooling_power_kw AS value FROM public.facility_telemetry WHERE scenario_id = '$scenario_id' ORDER BY ts DESC LIMIT 1;", "format": "table"}]
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## SEE DC Digital Twin &nbsp;&nbsp; **`\u25cf Real-Time Monitor`** &nbsp;&nbsp; [AI Predictions & Decisions](/d/see-dc-ai-v1?from=2026-11-30T23:00:00Z&to=2026-12-08T01:00:00Z&var-scenario=sim_1w_demo_001) &nbsp;&nbsp; [History & Energy Reports](/d/see-dc-hist-v1?from=2021-01-01T00:00:00Z&to=2027-01-01T00:00:00Z&var-scenario=ALL)\nLive facility power, rack temperatures, and cooling units \u2014 *decision-support view (no hardware write commands)*."
+      }
     },
     {
-      "id": 2, "type": "stat", "title": "Latest PUE (Facility Input)",
-      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, logics_pue_calc AS value FROM public.facility_telemetry WHERE scenario_id = '$scenario_id' ORDER BY ts DESC LIMIT 1;", "format": "table"}]
+      "id": 2,
+      "type": "row",
+      "title": "Facility At a Glance",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
     },
     {
-      "id": 3, "type": "stat", "title": "Active Hotspots (Latest Tick, >=27 C)",
-      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT COUNT(*) AS value FROM public.v_grafana_latest_hotspots WHERE scenario_id = '$scenario_id' AND is_hotspot = TRUE;", "format": "table"}]
+      "id": 3,
+      "type": "stat",
+      "title": "Total Power",
+      "description": "Combined IT servers + cooling system electrical draw.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kw",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A78BFA",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT logics_tot_kw AS value FROM public.facility_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 1;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 4, "type": "stat", "title": "Active Anomalies (Total in Scenario)",
-      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT COUNT(*) AS value FROM public.v_grafana_active_anomalies WHERE scenario_id = '$scenario_id';", "format": "table"}]
+      "id": 4,
+      "type": "stat",
+      "title": "Cooling Power",
+      "description": "Total cooling plant power draw (CRACs + chillers + pumps).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kw",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38BDF8",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT logics_cooling_power_kw AS value FROM public.facility_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 1;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 5, "type": "timeseries", "title": "Rack Inlet Max & Avg Temp (°C) — Predicted Next Step (RL Sim)",
-      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, pred_next_t_rack_max_c AS \"Peak T_max (°C)\", pred_next_t_rack_avg_c AS \"Mean T_avg (°C)\", pred_next_t_sup_c AS \"Supply Air (°C)\" FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+      "id": 5,
+      "type": "stat",
+      "title": "Efficiency (PUE)",
+      "description": "Power Usage Effectiveness (Total / IT). Closer to 1.0 is better.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#22C55E",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 1.45
+              },
+              {
+                "color": "#EF4444",
+                "value": 1.65
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT logics_pue_calc AS value FROM public.facility_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario') ORDER BY ts DESC LIMIT 1;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 6, "type": "timeseries", "title": "Cooling Power: Baseline vs Split RL 16+2 (SIMULATED, kW)",
-      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, baseline_p_cool_kw AS \"Baseline (Sim kW)\", optimized_p_cool_kw AS \"Split RL 16+2 (Sim kW)\" FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+      "id": 6,
+      "type": "stat",
+      "title": "Hottest Server Now",
+      "description": "ASHRAE TC 9.9: 18\u201327 \u00b0C Recommended | 32 \u00b0C Class A1 Allowable Max.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#22C55E",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 27
+              },
+              {
+                "color": "#EF4444",
+                "value": 32
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT MAX(ipmi_ambient) AS value FROM public.server_telemetry WHERE ts = (SELECT MAX(ts) FROM public.server_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario')) AND ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 7, "type": "table", "title": "Latest CRAC Unit Operating Conditions (cdz1..cdz6, Fan>=60%, FC cdz5-6=0)",
-      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 7},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT unit_id, vertiv_supply_air_temperature AS t_sup_c, vertiv_fan_speed AS fan_pct, vertiv_compressor_utilization AS comp_pct, vertiv_free_cooling_status AS fc_status, ts FROM public.latest_cooling_units;", "format": "table"}]
+      "id": 7,
+      "type": "stat",
+      "title": "Active System Alerts",
+      "description": "Active anomaly alerts from Model 3 fault detection.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15803D",
+                "value": null
+              },
+              {
+                "color": "#B91C1C",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COUNT(*) AS value FROM public.v_grafana_active_anomalies WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 8, "type": "table", "title": "Latest Split RL (16+2) Executed Actions & Shield Status [DECISION SUPPORT ONLY]",
-      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 7},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts, chw_decisions->>'chw_supply_temp_c' AS chw_sup_c, chw_decisions->>'chw_flow_raw' AS chw_flow, shield_intervened, shield_reasons, thermal_violations, saved_cooling_kwh, saving_pct_step FROM public.rl_decisions WHERE scenario_id = '$scenario_id' ORDER BY ts DESC LIMIT 10;", "format": "table"}]
+      "id": 8,
+      "type": "row",
+      "title": "Power & Temperature Trends",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
     },
     {
-      "id": 9, "type": "table", "title": "Latest Hotspot Predictions (Model 1, >=27 C WARN / >=30 C CRIT)",
-      "gridPos": {"x": 0, "y": 19, "w": 12, "h": 7},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts, rack_id, server_id, horizon_min, current_temp_c, pred_temp_c, severity FROM public.v_grafana_latest_hotspots WHERE scenario_id = '$scenario_id' LIMIT 25;", "format": "table"}]
+      "id": 9,
+      "type": "timeseries",
+      "title": "Live Facility Power (kW)",
+      "description": "IT load vs. cooling demand vs. total power over time.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kw",
+          "noValue": "No readings for this period \u2014 try switching Scenario (top-left) or time range.",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total Power"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A78BFA"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "IT Servers"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cooling System"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS time, logics_tot_kw AS \"Total Power\", logics_tot_ict_kw AS \"IT Servers\", logics_cooling_power_kw AS \"Cooling System\" FROM public.facility_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario') AND $__timeFilter(ts) ORDER BY ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 10, "type": "table", "title": "Recent Anomaly Alerts (Model 3 Dual-Task)",
-      "gridPos": {"x": 12, "y": 19, "w": 12, "h": 7},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts, task_name, affected_entity, anomaly_score, severity, explanation FROM public.v_grafana_active_anomalies WHERE scenario_id = '$scenario_id' LIMIT 25;", "format": "table"}]
+      "id": 10,
+      "type": "timeseries",
+      "title": "Air Loop & Outdoor Temperature (\u00b0C)",
+      "description": "Ambient outdoor weather compared to CRAC supply and return air temperatures.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No readings for this period \u2014 try switching Scenario (top-left) or time range.",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CRAC Return Air"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CRAC Supply Air"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#14B8A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Outdoor Weather"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT c.ts AS time, AVG(c.vertiv_return_air_temperature) AS \"CRAC Return Air\", AVG(c.vertiv_supply_air_temperature) AS \"CRAC Supply Air\", AVG(w.weather_temp_c) AS \"Outdoor Weather\" FROM public.cooling_unit_telemetry c LEFT JOIN public.site_weather_telemetry w ON w.ts = c.ts WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND c.scenario_id IS NULL) OR c.scenario_id = '$scenario') AND $__timeFilter(c.ts) GROUP BY c.ts ORDER BY c.ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Rack Temperatures & Cooling Units (CRACs)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "bargauge",
+      "title": "Peak Intake Temperature by Rack (ASHRAE TC 9.9)",
+      "description": "Green \u2264 27 \u00b0C (Recommended) \u00b7 Amber 27\u201332 \u00b0C (Warm) \u00b7 Red \u2265 32 \u00b0C (Class A1 Max).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 9,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "min": 15,
+          "max": 34,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#22C55E",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 27
+              },
+              {
+                "color": "#EF4444",
+                "value": 32
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT 'Rack ' || rack_id AS metric, ROUND(MAX(ipmi_ambient)::numeric, 1) AS value FROM public.server_telemetry WHERE ts = (SELECT MAX(ts) FROM public.server_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario')) AND ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario') GROUP BY rack_id ORDER BY rack_id;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Cooling Units Status (cdz1 \u2013 cdz6)",
+      "description": "Current live readings across all 6 Vertiv CRAC units. Free cooling hardware exists only on cdz1\u2013cdz4.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 18,
+        "w": 15,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No records found for this selection.",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fan"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#EF4444",
+                      "value": null
+                    },
+                    {
+                      "color": "#38BDF8",
+                      "value": 60
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Compressor"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#22C55E",
+                      "value": null
+                    },
+                    {
+                      "color": "#F59E0B",
+                      "value": 35
+                    },
+                    {
+                      "color": "#EF4444",
+                      "value": 75
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Free Cooling"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ON": {
+                        "color": "#15803D",
+                        "text": "ON"
+                      },
+                      "OFF": {
+                        "color": "#475569",
+                        "text": "OFF"
+                      },
+                      "NO_HW": {
+                        "color": "#334155",
+                        "text": "N/A (No HW)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT UPPER(unit_id) AS \"Unit\", ROUND(vertiv_supply_air_temperature::numeric, 1) AS \"Supply (\u00b0C)\", ROUND(vertiv_return_air_temperature::numeric, 1) AS \"Return (\u00b0C)\", ROUND(vertiv_fan_speed::numeric, 1) AS \"Fan\", ROUND(vertiv_compressor_utilization::numeric, 1) AS \"Compressor\", CASE WHEN unit_id IN ('cdz5','cdz6') THEN 'NO_HW'      WHEN vertiv_free_cooling_status > 0.05 THEN 'ON' ELSE 'OFF' END AS \"Free Cooling\" FROM public.cooling_unit_telemetry WHERE ts = (SELECT MAX(ts) FROM public.cooling_unit_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario')) ORDER BY unit_id;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     }
   ]
 }

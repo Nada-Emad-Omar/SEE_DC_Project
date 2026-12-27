@@ -315,6 +315,13 @@ Generated with `scenario_generator/generator.py` (`2,016` ticks × `5 min` = `16
 
 ## Part G — Installation & Execution (Windows PowerShell + UV)
 
+### 0. One-Click Windows Launcher (`SEE_DC_Platform.exe`)
+Double-click **`SEE_DC_Platform.exe`** (or run `.\SEE_DC_Platform.exe` in PowerShell) to get an interactive menu that:
+- **Prompts you to choose the MQTT broker** (`[1] HiveMQ WSS` vs `[2] Local Mosquitto`, auto-starting local `mosquitto.exe` if selected).
+- Can launch the **Full Live Stack** (Subscriber + FastAPI + Portable Grafana OSS + AI Pipeline Polling + optional Publisher), or run any individual step (offline 7-day demo, scenario generator, diagnostics, `pytest`).
+- CLI flags: `SEE_DC_Platform.exe --status`, `--test`, `--help`.
+- Recompile anytime from source using `.\launcher\build_exe.ps1` (uses Windows built-in `csc.exe`, zero extra bloat).
+
 ### 1. Prerequisites & Environment Setup
 ```powershell
 cd D:\NTI_Project\Dataset\SEE_DC_Platform
@@ -358,8 +365,14 @@ uv run uvicorn backend.api.main:app --host 127.0.0.1 --port 8000
 ```
 Routes: `/health`, `/db/counts`, `/scenarios`, `/scenarios/{scenario_id}/summary`, `/live/latest`, `/docs`.
 
-### 7. Grafana Setup
-Grafana/Docker are not installed locally on this Windows host. Mount `grafana/provisioning/` and `grafana/dashboards/` into any Grafana instance with `DATABASE_URL` environment credentials (`GF_DB_HOST`, `GF_DB_USER`, `GF_DB_PASSWORD`) pointing at your existing Supabase PostgreSQL session pooler.
+### 7. Grafana Setup (Portable OSS)
+Launch portable Grafana OSS provisioned with your existing Supabase PostgreSQL database and both dashboards (`Live Monitoring` & `Historical & Weekly Scenario Analysis`):
+```powershell
+.\grafana\start_grafana.ps1 -OpenBrowser
+```
+- Or select option **`[7]`** (or **`[1]` Full Live Stack**) inside **`SEE_DC_Platform.exe`**.
+- Opens `http://127.0.0.1:3000/d/see-dc-live-v1` directly (**no login page required** — anonymous localhost-only access bound strictly to `127.0.0.1`).
+- You can also mount `grafana/provisioning/` and `grafana/dashboards/` into any Docker/Linux Grafana instance by supplying `SUPABASE_DB_HOST`, `SUPABASE_DB_PORT`, `SUPABASE_DB_NAME`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`, and `SEE_DC_DASHBOARDS_DIR`.
 
 ---
 

@@ -1,76 +1,873 @@
 {
   "uid": "see-dc-hist-v1",
-  "title": "SEE DC Digital Twin — Historical & Weekly Scenario Analysis",
-  "tags": ["see-dc", "digital-twin", "historical", "energy", "simulated"],
+  "title": "SEE DC \u2014 History & Energy Reports",
+  "tags": [
+    "see-dc",
+    "history",
+    "energy",
+    "reports"
+  ],
   "timezone": "browser",
+  "style": "dark",
+  "time": {
+    "from": "2021-01-01T00:00:00Z",
+    "to": "2027-01-01T00:00:00Z"
+  },
   "refresh": "",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 3,
+  "editable": true,
   "templating": {
     "list": [
       {
-        "name": "scenario_id",
+        "name": "scenario",
+        "label": "Dataset / Scenario",
         "type": "query",
-        "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-        "query": "SELECT scenario_id FROM public.scenarios ORDER BY created_at DESC;",
-        "refresh": 1
+        "datasource": {
+          "type": "postgres",
+          "uid": "SEE_DC_Supabase_Postgres"
+        },
+        "query": "SELECT 'ALL' AS __value, 'All Data (Combined)' AS __text UNION ALL SELECT 'LEGACY', 'Real Marconi100 (Sep 2021)' UNION ALL SELECT scenario_id, scenario_id FROM public.scenarios;",
+        "refresh": 1,
+        "current": {
+          "selected": true,
+          "text": "ALL",
+          "value": "ALL"
+        },
+        "includeAll": false,
+        "multi": false,
+        "sort": 0
       }
     ]
   },
   "panels": [
     {
-      "id": 1, "type": "stat", "title": "Scenario Baseline Cooling Energy (Sim kWh)",
-      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT baseline_cooling_kwh AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## SEE DC Digital Twin &nbsp;&nbsp; [Real-Time Monitor](/d/see-dc-live-v1?from=2026-11-30T23:00:00Z&to=2026-12-08T01:00:00Z&var-scenario=sim_1w_demo_001) &nbsp;&nbsp; [AI Predictions & Decisions](/d/see-dc-ai-v1?from=2026-11-30T23:00:00Z&to=2026-12-08T01:00:00Z&var-scenario=sim_1w_demo_001) &nbsp;&nbsp; **`\u25cf History & Energy Reports`**\n**Quick Jump:**  [All Data (2021\u20132027)](/d/see-dc-hist-v1?from=2021-01-01T00:00:00Z&to=2027-01-01T00:00:00Z&var-scenario=ALL)  \u00b7  [Sep 2021 Real Marconi100](/d/see-dc-hist-v1?from=2021-09-29T09:00:00Z&to=2021-09-29T12:00:00Z&var-scenario=LEGACY)  \u00b7  [Dec 2026 7-Day Demo](/d/see-dc-hist-v1?from=2026-11-30T23:00:00Z&to=2026-12-08T01:00:00Z&var-scenario=sim_1w_demo_001)"
+      }
     },
     {
-      "id": 2, "type": "stat", "title": "Scenario Split RL 16+2 Cooling Energy (Sim kWh)",
-      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT optimized_cooling_kwh AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+      "id": 2,
+      "type": "row",
+      "title": "Energy Totals (Selected Dataset / Time Period)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
     },
     {
-      "id": 3, "type": "stat", "title": "Total Saved Energy (Sim kWh)",
-      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT total_saved_kwh AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+      "id": 3,
+      "type": "stat",
+      "title": "Total Readings",
+      "description": "5-minute telemetry snapshots matching current filter.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38BDF8",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COUNT(*) AS value FROM public.facility_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 4, "type": "stat", "title": "Cooling-Plant Saving (%)",
-      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT total_saving_pct AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+      "id": 4,
+      "type": "stat",
+      "title": "Baseline Cooling (Sim)",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#94A3B8",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COALESCE(SUM(baseline_cooling_kwh), 0) AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 5, "type": "barchart", "title": "Daily Cooling Energy Saving (kWh) & Cumulative Weekly Progress",
-      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT day AS time, baseline_cooling_kwh, optimized_cooling_kwh, saved_kwh FROM public.v_grafana_daily_energy WHERE scenario_id = '$scenario_id' ORDER BY day;", "format": "table"}]
+      "id": 5,
+      "type": "stat",
+      "title": "AI-Optimized Cooling (Sim)",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#14B8A6",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COALESCE(SUM(optimized_cooling_kwh), 0) AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 6, "type": "timeseries", "title": "Historical vs Optimized Cooling Power & CHW Decisions",
-      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, baseline_p_cool_kw, optimized_p_cool_kw, (chw_decisions->>'chw_supply_temp_c')::double precision AS chw_sup_c FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+      "id": 6,
+      "type": "stat",
+      "title": "Energy Saved (Sim)",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15803D",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT COALESCE(SUM(saved_cooling_kwh), 0) AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 7, "type": "timeseries", "title": "Estimated Component Power Breakdown (SIMULATED, kW — Not Per-CRAC Metered)",
-      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, sim_p_fan_kw_est, sim_p_comp_kw_est, sim_p_chiller_kw_est, sim_p_pump_kw_est FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+      "id": 7,
+      "type": "stat",
+      "title": "Saving Percentage",
+      "description": "Cooling-plant saving only (not whole data-center energy).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "\u2014",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0F766E",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT CASE WHEN SUM(baseline_cooling_kwh) > 0 THEN 100.0 * SUM(saved_cooling_kwh) / SUM(baseline_cooling_kwh) ELSE 0 END AS value FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario');",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     },
     {
-      "id": 8, "type": "timeseries", "title": "Safety Shield Interventions & Thermal Violations Over Time",
-      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT ts AS time, CASE WHEN shield_intervened THEN 1 ELSE 0 END AS shield_int, thermal_violations, total_violations FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+      "id": 8,
+      "type": "row",
+      "title": "Historical Power & Daily Energy Comparison",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
     },
     {
-      "id": 9, "type": "table", "title": "Full Scenario Summary Rollup",
-      "gridPos": {"x": 0, "y": 20, "w": 24, "h": 7},
-      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
-      "targets": [{"rawSql": "SELECT scenario_id, start_ts, end_ts, duration_hours, total_ticks_received, total_ticks_processed, hotspot_count, anomaly_count_server, anomaly_count_plant, shield_interventions, thermal_violations, total_violations, baseline_cooling_kwh, optimized_cooling_kwh, total_saved_kwh, total_saving_pct, processing_status FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+      "id": 9,
+      "type": "timeseries",
+      "title": "Historical Facility Power (IT, Cooling & Total, kW)",
+      "description": "Combines real Sep 2021 Marconi100 telemetry and Dec 2026 simulated scenarios seamlessly.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 14,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kw",
+          "noValue": "No readings for this period \u2014 try switching Scenario (top-left) or time range.",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total Power"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A78BFA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "IT Servers"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cooling Plant"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS time, logics_tot_kw AS \"Total Power\", logics_tot_ict_kw AS \"IT Servers\", logics_cooling_power_kw AS \"Cooling Plant\" FROM public.facility_telemetry WHERE ('$scenario' = 'ALL' OR ('$scenario' = 'LEGACY' AND scenario_id IS NULL) OR scenario_id = '$scenario') AND $__timeFilter(ts) ORDER BY ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Daily Cooling Energy: Baseline vs. AI Optimizer (kWh)",
+      "description": "Comparison per day (simulated cooling-plant energy).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 9,
+        "w": 10,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 1,
+          "noValue": "Click 'All Data' or 'Dec 2026 7-Day Demo' above to view AI energy bars."
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Baseline (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#94A3B8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AI Optimizer (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#22C55E"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Saved (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "showValue": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT to_char(day, 'YYYY-MM-DD') AS \"Day\", ROUND(baseline_cooling_kwh::numeric, 1) AS \"Baseline (kWh)\", ROUND(optimized_cooling_kwh::numeric, 1) AS \"AI Optimizer (kWh)\", ROUND(saved_cooling_kwh::numeric, 1) AS \"Saved (kWh)\" FROM public.v_grafana_daily_energy WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') ORDER BY day;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Where Cooling Energy Goes (Estimated Component Share)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Cooling Power Breakdown (Estimated, kW \u2014 Not Per-CRAC Metered)",
+      "description": "Model-estimated split across chiller, CHW pumps, DX compressors, and CRAC fans.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kw",
+          "noValue": "Only available for simulated AI optimization runs (click 'Dec 2026 7-Day Demo' above).",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 68,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Chiller"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#818CF8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CHW Pumps"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38BDF8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DX Compressors"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CRAC Fans"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#22C55E"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT ts AS time, sim_p_chiller_kw_est AS \"Chiller\", sim_p_pump_kw_est AS \"CHW Pumps\", sim_p_comp_kw_est AS \"DX Compressors\", sim_p_fan_kw_est AS \"CRAC Fans\" FROM public.rl_decisions WHERE ('$scenario' = 'ALL' OR scenario_id = '$scenario') AND $__timeFilter(ts) ORDER BY ts;",
+          "rawQuery": true,
+          "format": "time_series",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Completed Run Summaries",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "All Processed Runs & Energy Results",
+      "description": "High-level rollup for every scenario stored in Supabase.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "SEE_DC_Supabase_Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No records found for this selection.",
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Saved (%)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#15803D",
+                      "value": null
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "completed": {
+                        "color": "#15803D",
+                        "text": "Completed"
+                      },
+                      "processing": {
+                        "color": "#1D4ED8",
+                        "text": "Processing"
+                      },
+                      "failed": {
+                        "color": "#B91C1C",
+                        "text": "Failed"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "SEE_DC_Supabase_Postgres"
+          },
+          "rawSql": "SELECT scenario_id AS \"Run / Scenario\", total_ticks_processed AS \"Readings\", ROUND(duration_hours::numeric, 1) AS \"Duration (h)\", ROUND(baseline_cooling_kwh::numeric, 2) AS \"Baseline (kWh)\", ROUND(optimized_cooling_kwh::numeric, 2) AS \"AI Optimizer (kWh)\", ROUND(total_saved_kwh::numeric, 2) AS \"Saved (kWh)\", ROUND(total_saving_pct::numeric, 2) AS \"Saved (%)\", thermal_violations AS \"Violations (>30\u00b0C)\", processing_status AS \"Status\" FROM public.scenario_summaries ORDER BY updated_at DESC;",
+          "rawQuery": true,
+          "format": "table",
+          "editorMode": "code"
+        }
+      ]
     }
   ]
 }
