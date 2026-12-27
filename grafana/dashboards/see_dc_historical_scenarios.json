@@ -1,0 +1,76 @@
+{
+  "uid": "see-dc-hist-v1",
+  "title": "SEE DC Digital Twin — Historical & Weekly Scenario Analysis",
+  "tags": ["see-dc", "digital-twin", "historical", "energy", "simulated"],
+  "timezone": "browser",
+  "refresh": "",
+  "schemaVersion": 39,
+  "version": 1,
+  "templating": {
+    "list": [
+      {
+        "name": "scenario_id",
+        "type": "query",
+        "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+        "query": "SELECT scenario_id FROM public.scenarios ORDER BY created_at DESC;",
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Scenario Baseline Cooling Energy (Sim kWh)",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT baseline_cooling_kwh AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Scenario Split RL 16+2 Cooling Energy (Sim kWh)",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT optimized_cooling_kwh AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Total Saved Energy (Sim kWh)",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT total_saved_kwh AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Cooling-Plant Saving (%)",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT total_saving_pct AS value FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+    },
+    {
+      "id": 5, "type": "barchart", "title": "Daily Cooling Energy Saving (kWh) & Cumulative Weekly Progress",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT day AS time, baseline_cooling_kwh, optimized_cooling_kwh, saved_kwh FROM public.v_grafana_daily_energy WHERE scenario_id = '$scenario_id' ORDER BY day;", "format": "table"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Historical vs Optimized Cooling Power & CHW Decisions",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, baseline_p_cool_kw, optimized_p_cool_kw, (chw_decisions->>'chw_supply_temp_c')::double precision AS chw_sup_c FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Estimated Component Power Breakdown (SIMULATED, kW — Not Per-CRAC Metered)",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, sim_p_fan_kw_est, sim_p_comp_kw_est, sim_p_chiller_kw_est, sim_p_pump_kw_est FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Safety Shield Interventions & Thermal Violations Over Time",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, CASE WHEN shield_intervened THEN 1 ELSE 0 END AS shield_int, thermal_violations, total_violations FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+    },
+    {
+      "id": 9, "type": "table", "title": "Full Scenario Summary Rollup",
+      "gridPos": {"x": 0, "y": 20, "w": 24, "h": 7},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT scenario_id, start_ts, end_ts, duration_hours, total_ticks_received, total_ticks_processed, hotspot_count, anomaly_count_server, anomaly_count_plant, shield_interventions, thermal_violations, total_violations, baseline_cooling_kwh, optimized_cooling_kwh, total_saved_kwh, total_saving_pct, processing_status FROM public.scenario_summaries WHERE scenario_id = '$scenario_id';", "format": "table"}]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "uid": "see-dc-live-v1",
+  "title": "SEE DC Digital Twin — Live Monitoring",
+  "tags": ["see-dc", "digital-twin", "live", "simulated"],
+  "timezone": "browser",
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "version": 1,
+  "annotations": {
+    "list": [
+      {
+        "name": "SIMULATED Notice",
+        "enable": true,
+        "hide": false,
+        "type": "dashboard"
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "scenario_id",
+        "type": "query",
+        "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+        "query": "SELECT scenario_id FROM public.scenarios ORDER BY created_at DESC;",
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Latest Cooling Power (Measured/Sim Input, kW)",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, logics_cooling_power_kw AS value FROM public.facility_telemetry WHERE scenario_id = '$scenario_id' ORDER BY ts DESC LIMIT 1;", "format": "table"}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Latest PUE (Facility Input)",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, logics_pue_calc AS value FROM public.facility_telemetry WHERE scenario_id = '$scenario_id' ORDER BY ts DESC LIMIT 1;", "format": "table"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Active Hotspots (Latest Tick, >=27 C)",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT COUNT(*) AS value FROM public.v_grafana_latest_hotspots WHERE scenario_id = '$scenario_id' AND is_hotspot = TRUE;", "format": "table"}]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Active Anomalies (Total in Scenario)",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT COUNT(*) AS value FROM public.v_grafana_active_anomalies WHERE scenario_id = '$scenario_id';", "format": "table"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Rack Inlet Max & Avg Temp (°C) — Predicted Next Step (RL Sim)",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, pred_next_t_rack_max_c AS \"Peak T_max (°C)\", pred_next_t_rack_avg_c AS \"Mean T_avg (°C)\", pred_next_t_sup_c AS \"Supply Air (°C)\" FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Cooling Power: Baseline vs Split RL 16+2 (SIMULATED, kW)",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts AS time, baseline_p_cool_kw AS \"Baseline (Sim kW)\", optimized_p_cool_kw AS \"Split RL 16+2 (Sim kW)\" FROM public.rl_decisions WHERE scenario_id = '$scenario_id' AND $__timeFilter(ts) ORDER BY ts;", "format": "time_series"}]
+    },
+    {
+      "id": 7, "type": "table", "title": "Latest CRAC Unit Operating Conditions (cdz1..cdz6, Fan>=60%, FC cdz5-6=0)",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 7},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT unit_id, vertiv_supply_air_temperature AS t_sup_c, vertiv_fan_speed AS fan_pct, vertiv_compressor_utilization AS comp_pct, vertiv_free_cooling_status AS fc_status, ts FROM public.latest_cooling_units;", "format": "table"}]
+    },
+    {
+      "id": 8, "type": "table", "title": "Latest Split RL (16+2) Executed Actions & Shield Status [DECISION SUPPORT ONLY]",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 7},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts, chw_decisions->>'chw_supply_temp_c' AS chw_sup_c, chw_decisions->>'chw_flow_raw' AS chw_flow, shield_intervened, shield_reasons, thermal_violations, saved_cooling_kwh, saving_pct_step FROM public.rl_decisions WHERE scenario_id = '$scenario_id' ORDER BY ts DESC LIMIT 10;", "format": "table"}]
+    },
+    {
+      "id": 9, "type": "table", "title": "Latest Hotspot Predictions (Model 1, >=27 C WARN / >=30 C CRIT)",
+      "gridPos": {"x": 0, "y": 19, "w": 12, "h": 7},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts, rack_id, server_id, horizon_min, current_temp_c, pred_temp_c, severity FROM public.v_grafana_latest_hotspots WHERE scenario_id = '$scenario_id' LIMIT 25;", "format": "table"}]
+    },
+    {
+      "id": 10, "type": "table", "title": "Recent Anomaly Alerts (Model 3 Dual-Task)",
+      "gridPos": {"x": 12, "y": 19, "w": 12, "h": 7},
+      "datasource": {"type": "postgres", "uid": "SEE_DC_Supabase_Postgres"},
+      "targets": [{"rawSql": "SELECT ts, task_name, affected_entity, anomaly_score, severity, explanation FROM public.v_grafana_active_anomalies WHERE scenario_id = '$scenario_id' LIMIT 25;", "format": "table"}]
+    }
+  ]
+}

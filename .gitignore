@@ -1,0 +1,38 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local environment files (NEVER commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Large model checkpoints & datasets (reused from parent repo / tracked via LFS if desired)
+*.joblib
+*.parquet
+*.npy
+*.npz
+!models/hotspot_detection/artifacts/metrics_summary.json
+!scenario_generator/scenarios/*.json.meta
+
+# Logs & temporary runtime outputs
+logs/
+*.log
+*.tmp
+catboost_info/
+scenario_generator/scenarios/*
+!scenario_generator/scenarios/.gitkeep
+evaluation/outputs/*
+!evaluation/outputs/.gitkeep
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
